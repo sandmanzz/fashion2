@@ -79,25 +79,6 @@ const html = `
     </figure>
   </section>
 
-  <section id="words" class="v3-words" data-words>
-    <div class="words__sticky">
-      <p class="words__label"><i></i>${T('One word, one garment', '한 단어, 한 벌')}</p>
-      <ol class="words__wheel">
-        ${products.map((p, i) => `<li class="word" data-i="${i}"><a href="/product.html?p=${p.slug}"><span lang="ko">${p.korean}</span>${esc(p.name.split(' ').slice(1).join(' '))}</a></li>`).join('')}
-      </ol>
-      <div class="words__detail">
-        <div class="words__img">${products.map((p, i) => `<img src="${p.images[1].src}" alt="${esc(p.images[1].alt)}" data-i="${i}" loading="lazy">`).join('')}</div>
-        <div class="words__txt">
-          <b class="words__k" lang="ko">${products[0].korean}</b>
-          <span class="words__name">${esc(products[0].name)}.</span>
-          <p class="words__meaning">${esc(products[0].meaning)}</p>
-          <span class="words__price">${formatPrice(products[0].price)}</span>
-        </div>
-      </div>
-      <p class="words__count"><span class="words__n">01</span> / ${String(products.length).padStart(2, '0')}</p>
-    </div>
-  </section>
-
   <section id="cloth" class="v3-st v3-cloth" data-station="cloth">
     ${stationHead(STATIONS[0], T('Start with cloth you can feel.', '손끝으로 느껴지는 원단에서 시작합니다.'), T('Every piece begins on this board. We pick heavy, honest materials that soften instead of wearing out.', '모든 옷은 이 보드에서 시작합니다. 닳기보다 부드러워지는, 무겁고 정직한 소재를 고릅니다.'))}
     <div class="swatch-board" data-drift>
@@ -313,40 +294,6 @@ function parallax() {
   }
 }
 scroll.watch(parallax);
-
-// ---- word wheel: Korean garment words turn on an arc as you scroll
-const wordsSec = $('[data-words]');
-const words = $$('.word', wordsSec);
-const wImgs = $$('.words__img img', wordsSec);
-const wK = $('.words__k', wordsSec); const wName = $('.words__name', wordsSec);
-const wMean = $('.words__meaning', wordsSec); const wPrice = $('.words__price', wordsSec); const wN = $('.words__n', wordsSec);
-let wActive = -1;
-function wheel() {
-  const r = wordsSec.getBoundingClientRect();
-  const span = r.height - innerHeight;
-  const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
-  const f = p * (words.length - 1);
-  const step = innerWidth < 820 ? 11 : 9;
-  words.forEach((w, i) => {
-    const d = i - f; const a = Math.abs(d);
-    w.style.transform = `rotate(${(d * step).toFixed(2)}deg)`;
-    w.style.opacity = String(Math.max(0, 1 - a * 0.28));
-    w.style.filter = a < 0.5 ? 'none' : `blur(${Math.min(6, (a - 0.5) * 2).toFixed(1)}px)`;
-    w.classList.toggle('is-on', a < 0.5);
-  });
-  const idx = Math.round(f);
-  if (idx !== wActive) {
-    wActive = idx; const pr = products[idx];
-    wImgs.forEach((im, i) => im.classList.toggle('is-on', i === idx));
-    wK.textContent = pr.korean; wName.textContent = `${pr.name}.`; wMean.textContent = pr.meaning; wPrice.textContent = formatPrice(pr.price);
-    wN.textContent = String(idx + 1).padStart(2, '0');
-    wordsSec.querySelector('.words__txt').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.7,.2,1)' });
-  }
-}
-scroll.watch(wheel);
-addEventListener('scroll', wheel, { passive: true });
-addEventListener('resize', wheel);
-wheel();
 addEventListener('scroll', parallax, { passive: true });
 parallax();
 addEventListener('resize', () => { setVh(); drawThread(); scroll.resize(); });
